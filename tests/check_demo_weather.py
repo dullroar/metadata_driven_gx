@@ -62,7 +62,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="metadata-driven-gx-demo-") as temp:
         work = Path(temp) / "source"
         shutil.copytree(
-            ROOT, work, ignore=shutil.ignore_patterns(".git", "output", "uncommitted")
+            ROOT, work, ignore=shutil.ignore_patterns(".git", ".venv", "output", "uncommitted")
         )
         subprocess.run(
             [sys.executable, "end_to_end.py", "--config-file", "configs/demo_weather.yaml"],

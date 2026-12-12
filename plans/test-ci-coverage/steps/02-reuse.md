@@ -1,6 +1,6 @@
 ---
 id: 02-reuse
-status: pending
+status: done
 depends_on: [01-baseline]
 touches:
   - "plans/test-ci-coverage/records/assertions.md"
@@ -17,7 +17,7 @@ touches:
 lane: none
 gate: "test -s plans/test-ci-coverage/records/assertions.md && test -s plans/test-ci-coverage/records/reuse.md && python3 scripts/plan_preflight.py --all"
 requirements: [R2]
-evidence: ""
+evidence: "Run-local explicit YAML reads and parses reduced 5 to 1, default imports and stage config isolation retained; demo ignores only local .venv; full native 12 CSVs and generator fixtures pass established expectations, scratch freshness/isolation and negative controls verified. See records/reuse.md and records/assertions.md."
 ---
 
 # Reuse metadata and consolidate equivalent assertions

@@ -55,11 +55,12 @@ def _warn_if_suite_name_too_long(suite_key: str) -> None:
         )
 
 
-def load_config(path=None) -> dict:
+def load_config(path=None, *, parsed_data=None) -> dict:
     """Populate CONFIG from `path` (default: configs/TEMPLATE.yaml). See common.load_config
     for the full precedence rule."""
     return common.load_config(
         CONFIG, _PROGRAM, _LAYOUT, ROOT, DEFAULT_CONFIG_FILE, path,
+        parsed_data=parsed_data,
         derived_from_output_root=_DERIVED_FROM_OUTPUT_ROOT,
     )
 

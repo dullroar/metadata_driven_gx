@@ -28,11 +28,12 @@ _DERIVED_FROM_OUTPUT_ROOT = {"log_dir": "logs"}
 CONFIG: dict = {}                        # mutated in place by load_config(); never rebound
 
 
-def load_config(path=None) -> dict:
+def load_config(path=None, *, parsed_data=None) -> dict:
     """Populate CONFIG from `path` (default: configs/TEMPLATE.yaml). See common.load_config
     for the full precedence rule."""
     return common.load_config(
         CONFIG, _PROGRAM, _LAYOUT, ROOT, DEFAULT_CONFIG_FILE, path,
+        parsed_data=parsed_data,
         derived_from_gx_root=_DERIVED_FROM_GX_ROOT,
         derived_from_output_root=_DERIVED_FROM_OUTPUT_ROOT,
     )

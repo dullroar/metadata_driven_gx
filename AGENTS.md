@@ -20,6 +20,18 @@ User instructions take precedence over repository guidance. When sources conflic
 instruction, this file, `docs/design/`, the named plan, domain documentation and references,
 `memory/`, implementation and tests, historical notes.
 
+<!-- BEGIN SHARED IMPLEMENTATION RULE -->
+## Implementation rule
+
+Before planning or changing code, confirm the need and trace the callers and data. Choose a solution in this order: existing repository code, standard library or platform features, installed dependencies, then a small complete implementation. Justify each new dependency, abstraction or option with a current requirement. Remove obsolete code when the contract permits it. Preserve security, accessibility, validation, error handling, correctness and effective tests.
+<!-- END SHARED IMPLEMENTATION RULE -->
+
+## Test maintenance
+
+For each explicit end-to-end run, read the YAML once and give each stage an independent copy of its parsed data. Keep import defaults and direct loaders working. Test parse counts, direct loads, nested state isolation, and a later read of changed content at the same path. Keep GX contexts independent when they mutate state.
+
+Before adding an assertion, find its existing owner and the gates that run it. Retire an assertion only when a retained assertion covers the same input, invariant, and boundary. Update every affected requirement and gate link. Run `bash scripts/test_docker.sh` for the stock Docker demo gate. The native `python tests/check_demo_weather.py` uses a temporary copy and excludes `.venv`. Identify the exact candidate revision for checks. Report skipped, missing, stale, neutral, and failed checks separately. A skipped check is not a pass.
+
 ## Context ownership
 
 - Universal rules belong here.

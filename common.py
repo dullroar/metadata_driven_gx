@@ -5,6 +5,7 @@ import, not a package, so each subproject's independent .venv needs no new depen
 from __future__ import annotations
 
 import logging
+from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
@@ -13,8 +14,14 @@ import yaml
 
 # --- config loading -------------------------------------------------------------------
 
+def read_config(path):
+    """Read a YAML configuration for one invocation."""
+    return yaml.safe_load(Path(path).expanduser().read_text(encoding="utf-8")) or {}
+
+
 def load_config(config, program, layout, root, default_config_file, path=None,
-                 derived_from_gx_root=None, derived_from_output_root=None) -> dict:
+                 derived_from_gx_root=None, derived_from_output_root=None, *,
+                 parsed_data=None) -> dict:
     """Populate `config` (a script's module-level CONFIG dict) from `path` (default:
     `default_config_file`), per the repo's derive-don't-configure convention.
 
@@ -25,14 +32,16 @@ def load_config(config, program, layout, root, default_config_file, path=None,
     respectively, then resolved to absolute paths exactly like every `layout` key. CLI
     flags beat all of this, in the caller's own __main__.
 
+    When supplied, `parsed_data` takes precedence over the path, including an empty
+    mapping. It is deep-copied so each config owns its nested values.
+
     `config` is cleared and updated in place (never rebound) so other modules that hold a
     reference to it (e.g. end_to_end.py reading `gen.CONFIG["gx_root_dir"]`) see the update.
     """
     derived_from_gx_root = derived_from_gx_root or {}
     derived_from_output_root = derived_from_output_root or {}
-    data = yaml.safe_load(
-        Path(path or default_config_file).expanduser().read_text(encoding="utf-8")
-    ) or {}
+    data = (read_config(path or default_config_file) if parsed_data is None
+            else deepcopy(parsed_data))
     merged = {k: str(v) for k, v in layout.items()}
     for section in ("common", program):
         merged.update(data.get(section) or {})

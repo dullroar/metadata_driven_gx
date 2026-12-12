@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unittest
 from collections import Counter
 from pathlib import Path
 
@@ -59,13 +60,18 @@ def compare_outputs(reference, output):
 
 
 def main():
+    from test_config_snapshot import ConfigSnapshotTests
+
+    suite = unittest.defaultTestLoader.loadTestsFromTestCase(ConfigSnapshotTests)
+    if not unittest.TextTestRunner().run(suite).wasSuccessful():
+        raise SystemExit(1)
     with tempfile.TemporaryDirectory(prefix="metadata-driven-gx-demo-") as temp:
         work = Path(temp) / "source"
         shutil.copytree(
-            ROOT, work, ignore=shutil.ignore_patterns(".git", "output", "uncommitted")
+            ROOT, work, ignore=shutil.ignore_patterns(".git", ".venv", "output", "uncommitted")
         )
         subprocess.run(
-            [sys.executable, "end_to_end.py", "--config-file", "configs/demo_weather.yaml"],
+            [sys.executable, "tests/test_config_snapshot.py", "--config-file", "configs/demo_weather.yaml"],
             cwd=work,
             check=True,
         )

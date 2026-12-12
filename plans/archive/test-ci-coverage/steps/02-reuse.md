@@ -1,6 +1,6 @@
 ---
 id: 02-reuse
-status: pending
+status: done
 depends_on: [01-baseline]
 touches:
   - "plans/test-ci-coverage/records/assertions.md"
@@ -9,12 +9,16 @@ touches:
   - "gx_generator.py"
   - "gx_consumer.py"
   - "end_to_end.py"
+  - "common.py"
+  - "gx_validations_extractor.py"
+  - "clear_old_gx_validations.py"
   - "generator-tests/TESTS.md"
   - "tests/check_demo_weather.py"
+  - "tests/test_config_snapshot.py"
 lane: none
 gate: "test -s plans/test-ci-coverage/records/assertions.md && test -s plans/test-ci-coverage/records/reuse.md && python3 scripts/plan_preflight.py --all"
 requirements: [R2]
-evidence: ""
+evidence: "Run-local explicit YAML reads and parses reduced 5 to 1, default imports and stage config isolation retained; demo ignores only local .venv; full native 12 CSVs and the passing generator fixture and early malformed-JSON failure match baseline, scratch freshness/isolation and negative controls verified. See records/reuse.md and records/assertions.md."
 ---
 
 # Reuse metadata and consolidate equivalent assertions
@@ -26,3 +30,7 @@ Record each duplicate group in `records/assertions.md`. Columns are old test ID 
 Keep generator unit outcomes, GX validation and extraction, demo outputs, invalid-config cases and container smoke. Compare expected suite IDs and warnings and run the existing Docker flow with the pinned dependencies.
 
 Record timings and the reason for any no-change decision. Use fixed scratch mutations to prove that removing or breaking the retained high-value assertions that cover removed work still fails for the intended reason. Preserve the pipeline contract and measure the whole gate again. Limit workflow implementation to routing changes that keep that contract and record a scoped amendment first if the current step paths do not include it.
+
+The baseline traced five reads of the explicit config. The shared loader, extractor and cleanup paths are in scope so the orchestrator can pass one parsed input to all five stages. Keep each stage CONFIG independent and keep standalone loads and import defaults intact. An explicit pipeline invocation reads the supplied file again. The demo copy may exclude the local `.venv` because the child runs with the caller’s interpreter.
+
+Retain the snapshot regression cases from review in one lightweight unittest module. The existing demo checker runs those cases before its original CLI subprocess and output comparison. Manual unittest discovery uses the same tests. The workflow and Docker command remain intact.

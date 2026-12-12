@@ -1,13 +1,13 @@
 ---
 id: 01-baseline
-status: pending
+status: done
 depends_on: []
 touches:
   - "plans/test-ci-coverage/records/baseline.md"
 lane: none
 gate: "test -s plans/test-ci-coverage/records/baseline.md && python3 scripts/plan_preflight.py --all"
 requirements: [R1]
-evidence: ""
+evidence: "Exact main 8a0781f, three native and three Docker demo gates all matched 12 outputs, nine traces, scoped synthetic fixture-copy measurements, separate manual controls and exact hosted rules and jobs. See records/baseline.md."
 ---
 
 # Measure the complete current gate

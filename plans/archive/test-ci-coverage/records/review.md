@@ -1,0 +1,9 @@
+# Independent review
+
+A fresh read-only Terra session compared base `8a0781f415113d1c0d87f8ac495fcc51e5aee55a` with head `ef981f68fc27dac11c517cc7f4c3e689ea3d17d1` for R1 through R3. The reviewer used only the fixed snapshot, patch and supplied synthetic evidence. The session ran no tests and used no network or publication credentials. The operator separately compared the marked implementation rule, two review skill files and Ponytail credit against the local template.
+
+The reviewer found that the snapshot, fresh reload and nested isolation checks lived only in scratch. The operator accepted the finding and moved four lightweight cases into one test module in `d1232653d3e50418e35e6cdf60d859f4dd065c38`. The existing demo checker and manual test discovery both use that module. A scratch mutation removing the deep copy fails the isolation check. The operator also narrowed the generator evidence to the passing fixture and the observed early malformed-JSON failure.
+
+The first bounded follow-up found that replacing the stage modules in the focused tests left each real loader's input forwarding uncovered. The operator added an assertion in the existing demo child, which runs the actual CLI once and checks its explicit read plus the direct and default real stage loaders. A scratch mutation that drops forwarding in the consumer restores a second explicit read and fails the new assertion. The same 12-file comparison still runs. The default-read bound allows useful future reuse during import. The trace for this revision observes five default reads.
+
+The reviewer closed both findings on the bounded second follow-up at `64b206df3c14bbfd314fdf559d8dd43f20166542`. The reviewer found no additional material issue in that scope. The [reuse record](reuse.md) identifies the regression and mutation evidence. Step 04 checks the exact Docker and native candidates and the hosted workflow.

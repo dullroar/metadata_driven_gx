@@ -21,13 +21,9 @@ The local runner is Linux x86_64 WSL2. Both clean clones used the same external 
 
 The Docker paired candidate-minus-baseline differences were -0.04, +0.35 and -0.62 seconds. They do not establish a Docker speedup. The native differences were -0.23, -0.30 and -0.37 seconds. The median fell by 0.30 seconds, about 6.5%, in this synthetic setup. Each clone had the same disposable 598 MiB `.venv` tree and used the external interpreter. This result is not a measurement of a user's environment or a prediction for hosted runners. Three pairs do not characterize machine or network variance. Dependency builds were warm, and the image's unpinned dependencies can vary on a later build.
 
-All paired demo runs passed the 12-file comparison. Docker control outputs and the six validated suite names matched pair by pair. The candidate Docker runs also reported four passing configuration cases and the real stage loader checks. Context, all plan preflights and tracked secret guard passed on both clean revisions. The existing pull-request range guard remains a separate hosted-only branch of the workflow.
+All paired demo runs passed the 12-file comparison. Docker control outputs and the six validated suite names matched pair by pair. The candidate Docker runs also reported four passing configuration cases and the real stage loader checks. Context, all plan preflights and tracked secret guard passed on both clean revisions. The workflow runs its existing range guard on pull requests.
 
-Manual unittest discovery passed 33 baseline and 37 candidate tests, with no skips. All 33 original IDs and their outcomes matched exactly. The four added IDs are `test_config_snapshot.ConfigSnapshotTests.test_direct_loader_precedence_derivation_and_empty_snapshot`, `test_config_snapshot.ConfigSnapshotTests.test_invalid_yaml_raises`, `test_config_snapshot.ConfigSnapshotTests.test_one_parse_and_independent_nested_stage_configs`, and `test_config_snapshot.ConfigSnapshotTests.test_same_path_same_mtime_refresh_and_no_config_state`. Existing subtest code is unchanged. A separate subtest count was not collected. The full stock Docker gate on the earlier fixed review snapshot also passed the four cases, real loader checks and all 12 CSVs.
-
-## Hosted evidence
-
-Pending exact-head hosted check verification by the operator.
+Manual unittest discovery passed 33 baseline and 37 candidate tests, with no skips. All 33 original IDs and their outcomes matched exactly. The four added IDs are `test_config_snapshot.ConfigSnapshotTests.test_direct_loader_precedence_derivation_and_empty_snapshot`, `test_config_snapshot.ConfigSnapshotTests.test_invalid_yaml_raises`, `test_config_snapshot.ConfigSnapshotTests.test_one_parse_and_independent_nested_stage_configs`, and `test_config_snapshot.ConfigSnapshotTests.test_same_path_same_mtime_refresh_and_no_config_state`. A separate native result harness counted 80 passing subtests across the 33 inherited control methods on each tree, with zero failures or skips. The full stock Docker gate on the earlier fixed review snapshot also passed the four cases, real loader checks and all 12 CSVs.
 
 ## Hosted implementation candidate
 

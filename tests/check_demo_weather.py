@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unittest
 from collections import Counter
 from pathlib import Path
 
@@ -59,6 +60,11 @@ def compare_outputs(reference, output):
 
 
 def main():
+    from test_config_snapshot import ConfigSnapshotTests
+
+    suite = unittest.defaultTestLoader.loadTestsFromTestCase(ConfigSnapshotTests)
+    if not unittest.TextTestRunner().run(suite).wasSuccessful():
+        raise SystemExit(1)
     with tempfile.TemporaryDirectory(prefix="metadata-driven-gx-demo-") as temp:
         work = Path(temp) / "source"
         shutil.copytree(

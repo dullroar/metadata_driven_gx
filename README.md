@@ -317,3 +317,5 @@ See [RELEASE_NOTES.md](RELEASE_NOTES.md) for what changed in each version.
 ## License
 
 MIT -- see [LICENSE](LICENSE).
+
+Some ideas here were taken from [Ponytail](https://github.com/DietrichGebert/ponytail) with great gratitude.

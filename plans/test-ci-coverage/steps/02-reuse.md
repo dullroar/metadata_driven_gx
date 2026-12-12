@@ -9,6 +9,9 @@ touches:
   - "gx_generator.py"
   - "gx_consumer.py"
   - "end_to_end.py"
+  - "common.py"
+  - "gx_validations_extractor.py"
+  - "clear_old_gx_validations.py"
   - "generator-tests/TESTS.md"
   - "tests/check_demo_weather.py"
 lane: none
@@ -26,3 +29,5 @@ Record each duplicate group in `records/assertions.md`. Columns are old test ID 
 Keep generator unit outcomes, GX validation and extraction, demo outputs, invalid-config cases and container smoke. Compare expected suite IDs and warnings and run the existing Docker flow with the pinned dependencies.
 
 Record timings and the reason for any no-change decision. Use fixed scratch mutations to prove that removing or breaking the retained high-value assertions that cover removed work still fails for the intended reason. Preserve the pipeline contract and measure the whole gate again. Limit workflow implementation to routing changes that keep that contract and record a scoped amendment first if the current step paths do not include it.
+
+The baseline traced five reads of the explicit config. The shared loader, extractor and cleanup paths are in scope so the orchestrator can pass one parsed input to all five stages. Keep each stage CONFIG independent and keep standalone loads and import defaults intact. An explicit pipeline invocation reads the supplied file again. The demo copy may exclude the local `.venv` because the child runs with the caller’s interpreter.

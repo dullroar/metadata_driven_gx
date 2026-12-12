@@ -1,6 +1,8 @@
 """Test run-local config handling without importing or running GX stages."""
 
 import importlib.util
+import copy
+import runpy
 import os
 import sys
 import tempfile
@@ -119,3 +121,51 @@ class ConfigSnapshotTests(unittest.TestCase):
         self.path.write_text("common: [unterminated", encoding="utf-8")
         with self.assertRaises(yaml.YAMLError):
             self.pipeline.run_pipeline(config_file=self.path)
+
+
+def run_demo_and_check_config(config_path):
+    """Run the real demo once and check the real stage configuration loaders."""
+    sys.path.insert(0, str(ROOT))
+    import common
+
+    original_read = common.read_config
+    reads = []
+
+    def tracked_read(path):
+        with patch.object(yaml, "safe_load", wraps=yaml.safe_load) as parse:
+            data = original_read(path)
+        reads.append((Path(path).resolve(), parse.call_count))
+        return data
+
+    sys.argv = [str(ROOT / "end_to_end.py"), "--config-file", config_path]
+    with patch.object(common, "read_config", side_effect=tracked_read):
+        namespace = runpy.run_path(str(ROOT / "end_to_end.py"), run_name="__main__")
+        default_path = (ROOT / "configs" / "TEMPLATE.yaml").resolve()
+        explicit_path = Path(config_path).resolve()
+        default_reads = [item for item in reads if item == (default_path, 1)]
+        explicit_reads = [item for item in reads if item == (explicit_path, 1)]
+        if not (1 <= len(default_reads) <= 5 and len(explicit_reads) == 1
+                and len(reads) == len(default_reads) + len(explicit_reads)):
+            raise AssertionError(f"Config reads and parses differ: {reads!r}")
+        for stage in (namespace, namespace["gen"], namespace["con"],
+                      namespace["ext"], namespace["cogv"]):
+            config = stage["CONFIG"] if isinstance(stage, dict) else stage.CONFIG
+            loader = stage["load_config"] if isinstance(stage, dict) else stage.load_config
+            expected_config = copy.deepcopy(config)
+            before = len(reads)
+            result = loader(explicit_path)
+            if reads[before:] != [(explicit_path, 1)] or result != expected_config:
+                raise AssertionError("Direct stage config load differs from snapshot")
+            before = len(reads)
+            default = copy.deepcopy(loader())
+            explicit_default = loader(default_path)
+            if (reads[before:] != [(default_path, 1)] * 2
+                    or default != explicit_default):
+                raise AssertionError("Default stage config load differs from direct load")
+    print("Real stage config reads and direct loads match.", flush=True)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3 or sys.argv[1] != "--config-file":
+        raise SystemExit("Usage: test_config_snapshot.py --config-file PATH")
+    run_demo_and_check_config(sys.argv[2])

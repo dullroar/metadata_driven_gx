@@ -71,7 +71,7 @@ def main():
             ROOT, work, ignore=shutil.ignore_patterns(".git", ".venv", "output", "uncommitted")
         )
         subprocess.run(
-            [sys.executable, "end_to_end.py", "--config-file", "configs/demo_weather.yaml"],
+            [sys.executable, "tests/test_config_snapshot.py", "--config-file", "configs/demo_weather.yaml"],
             cwd=work,
             check=True,
         )

@@ -1,6 +1,6 @@
 ---
 id: f02-declare
-status: pending
+status: done
 depends_on: [f01-audit]
 touches:
   - test-levels.toml
@@ -14,7 +14,7 @@ requirements: [R2]
 gate: test -s test-levels.toml && python3 tests/test_levels_parity.py && grep -q '^exclusive = true' test-levels.toml && ((grep -q '^result: pass$' plans/test-levels/records/audit.md && grep -q '^ids-equal: yes$' plans/test-levels/records/audit.md) || (grep -q '^result: fail (ids not read)$' plans/test-levels/records/audit.md && grep -q '^ids: none$' plans/test-levels/records/declare.md && grep -q '^ids-reason: .' plans/test-levels/records/declare.md)) && grep -q '^validator: ok$' plans/test-levels/records/declare.md && grep -q '^full-level: passed$' plans/test-levels/records/declare.md && (grep -q '^ids-equal-to-audit: yes$' plans/test-levels/records/declare.md || (grep -q '^ids: none$' plans/test-levels/records/declare.md && grep -q '^ids-reason: .' plans/test-levels/records/declare.md)) && grep -q '^verdict: fresh$' plans/test-levels/records/declare.md && grep -Eq '^runner-commit: [0-9a-f]{40}$' plans/test-levels/records/declare.md && grep -q '^regression: ' plans/test-levels/records/declare.md && (test ! -f scripts/build_indexes.py || python3 scripts/build_indexes.py --check) && python3 scripts/plan_preflight.py plans/test-levels && (test ! -f scripts/check_context.py || python3 scripts/check_context.py) && git diff --check
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "Gate passed on 2026-12-15. Full check passed at 1110299 (CHECK PASSED, verdict fresh). See records/declare.md."
 ---
 
 # Declare the levels, fix the report if needed and check the head
@@ -58,4 +58,8 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+- Declaration commit: `1110299` (runner `866c80f162ca8697a345dbeb5933a33c8434e8ce`).
+- Ran: `levels.py validate test-levels.toml` (`levels: ok`); `python3 tests/test_levels_parity.py` (8 tests, OK); `checkpoint.py check ... --level full` (CHECK PASSED, 21.8 s); `evidence.py status` (verdict fresh).
+- Path ids: none. The suite prints no per-test lines, so `ids: none` and the audit record stays `fail (ids not read)`.
+- No regression level, no change to `scripts/test_docker.sh` (`report-split: no`).
+- Skipped: hosted CI on the exact head. Risk: workflow drift. Next verification: the `context` workflow on the pull request.

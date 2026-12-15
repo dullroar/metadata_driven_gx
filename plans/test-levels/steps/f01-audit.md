@@ -1,6 +1,6 @@
 ---
 id: f01-audit
-status: pending
+status: done
 depends_on: []
 touches:
   - plans/test-levels/records/audit.md
@@ -11,7 +11,7 @@ requirements: [R1]
 gate: test -s plans/test-levels/records/audit.md && grep -Eq '^base-commit: [0-9a-f]{40}$' plans/test-levels/records/audit.md && grep -q '^ci-command: ' plans/test-levels/records/audit.md && grep -Eq '^run-3-seconds: [0-9.]+$' plans/test-levels/records/audit.md && (grep -q '^result: pass$' plans/test-levels/records/audit.md || grep -q '^report-split: yes$' plans/test-levels/records/audit.md || grep -q '^result: fail (ids not read)$' plans/test-levels/records/audit.md) && (test ! -f scripts/build_indexes.py || python3 scripts/build_indexes.py --check) && python3 scripts/plan_preflight.py plans/test-levels && (test ! -f scripts/check_context.py || python3 scripts/check_context.py) && git diff --check
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-15: audit.py (--ids unittest-verbose) ran 3 times, exit 0 each, 19.5/10.3/10.1 s, result fail (ids not read), accepted by gate. Gate parts run one by one: record greps, build_indexes.py --check, plan_preflight.py, check_context.py, git diff --check: all pass. Skipped: single compound gate call (refused by the shell); host run of tests/check_demo_weather.py fails, no great_expectations on host."
 ---
 
 # Audit the base state and the test IDs
@@ -46,3 +46,5 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 ## Resume notes
 
 Orchestrator, 2026-12-15: the first attempt audited correctly: `tests/check_demo_weather.py` runs its own unittest runner without per-test lines, so no IDs were read (3 runs, exit 0, 20.1/10.8/10.7 s). The gate now accepts `result: fail (ids not read)` for any format. Run the audit again with `--ids unittest-verbose`, keep the record, and commit it. `f02-declare` declares `ids: none` (see its "No IDs from one log").
+
+Worker, 2026-12-15: base commit ca1e07e (after index refresh). Command: audit.py with `--ids unittest-verbose` and `bash scripts/test_docker.sh`. Result: `fail (ids not read)`, 3 runs, exit 0. Record kept at `plans/test-levels/records/audit.md`. No host command without Docker passes.

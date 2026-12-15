@@ -1,0 +1,44 @@
+schema_version = 1
+
+# No regression level. The audit found no host-side command that runs without
+# Docker and passes: the host Python has no great_expectations.
+
+[levels.full]
+commands = [
+  "python3 scripts/check_context.py",
+  "python3 scripts/secret_guard.py --tracked",
+  "python3 scripts/plan_preflight.py --all",
+  "bash scripts/test_docker.sh",
+]
+# Three times the median of 10.3 seconds is under 30 minutes, so use the floor.
+timeout_minutes = 30
+exclusive = true
+ci_workflow = ".github/workflows/context.yml"
+ci_only = ["python3 scripts/secret_guard.py --range"]
+
+[[escalate]]
+reason = "shared fixtures"
+paths = ["tests/fixtures/**"]
+level = "full"
+compare_ids = true
+
+[[escalate]]
+reason = "test discovery and the demo check that the Docker suite runs"
+paths = ["tests/check_demo_weather.py", "scripts/test_docker.sh"]
+level = "full"
+
+[[escalate]]
+reason = "files that build the test image"
+paths = ["Dockerfile", ".dockerignore", "requirements.txt"]
+level = "full"
+
+[[escalate]]
+reason = "security controls and test infrastructure"
+paths = [
+  "scripts/secret_guard.py",
+  "scripts/check_context.py",
+  "scripts/controls-requirements.txt",
+  "controls.toml",
+  ".github/workflows/**",
+]
+level = "full"

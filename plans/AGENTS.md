@@ -8,11 +8,11 @@ This folder holds the plans for agents. Humans read `docs/` instead.
 - `goal.md` holds the goal and the Ralph loop prompt. `plan.md` holds the approach and step order. `spec.md` holds requirements and protected acceptance checks. `steps/` holds one file for each step.
 - Each step cites its requirement IDs in `requirements`. The step format and recording rules are in the [step template](./for-each-plan/steps/00-step-template.md).
 - A step is small. A small model or agent can implement, test and verify it alone.
-- Run a plan in its own Git worktree, on its own branch. Never work on `main`.
+- Run a plan in its own Git worktree, on its own branch. Do not work on `main`, because only a PR whose checks pass can change it.
 - Steps that run at the same time must not touch the same files (see `touches` in the step front matter).
 - A plan must survive a stop at any time. Another agent must be able to continue from the files in the repository. Record status and evidence in the step files.
-- Runtime output goes outside the repository, in `~/repo-work/<repo>/<plan>/`. Never track it.
-- Never put PII, secrets or personal paths in a plan.
+- Runtime output goes outside the repository, in `~/repo-work/<repo>/<plan>/` (`%USERPROFILE%\repo-work\<repo>\<plan>\` on Windows). Do not track it, because logs can hold private data.
+- Do not put PII, secrets or personal paths in a plan, because Git tracks plans and they can become public.
 - Store inactive plans under [archive](./archive/). Keep their evidence readable. The archive includes the [legacy plan template](./archive/legacy-template/spec.md).
 - Write in Simplified Technical English (ASD-STE100).
 - This file is generated. Run `python3 scripts/build_indexes.py` after any change. Do not edit the list below by hand.

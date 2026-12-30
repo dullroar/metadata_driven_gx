@@ -1,0 +1,47 @@
+---
+id: 01-empty-csv
+status: pending
+depends_on: []
+touches:
+  - gx_validations_extractor.py
+  - tests/test_empty_csv.py
+  - tests/check_demo_weather.py
+  - README.md
+  - GETTING_STARTED.md
+  - RELEASE_NOTES.md
+lane: none
+requirements: [R1, R2]
+gate: PYTHONPATH=tests python3 -m unittest -v test_empty_csv.EmptyCsvTests.test_empty_paths test_empty_csv.EmptyCsvTests.test_reused_path test_empty_csv.EmptyCsvTests.test_repopulate && bash scripts/test_docker.sh
+claimed_by: ""
+claimed_at: ""
+evidence: ""
+---
+
+# Clear stale CSV rows after an empty extraction
+
+## Change
+
+- In the new test module, use temporary directories. Implement the three cases in the spec. Check that the first populated write has content. Capture the reused-path failure before the fix.
+- Add the new test class to the existing suite in `tests/check_demo_weather.py`. Keep the config tests, subprocess checks and output comparisons intact. Use the existing import pattern so that both entry points work.
+- Replace the empty branch’s touch operation with a zero-byte write. Keep directory creation and populated serialization intact.
+- Correct the warnings in both guides. Add the next release note and use its version prefix in the implementation commit. Stage the test module before Docker builds its tracked-file snapshot.
+
+## Do not change
+
+Keep validation logic, retention settings, committed demo data and other output paths unchanged. Do not clean up past runs or contact live systems. Preserve the gate and stay within the declared paths.
+
+## Already done by earlier steps
+
+None. This is the only step.
+
+## Done when
+
+All three named tests run and pass. The Docker suite includes the new cases and still runs the config tests, pipeline and all sample comparisons.
+
+## Record
+
+Record the failing baseline, the candidate revision and the final gate result with the date. Keep the step pending until execution begins. If interrupted, record the remaining work here.
+
+## Resume notes
+
+None.

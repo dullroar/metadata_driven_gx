@@ -1,6 +1,6 @@
 # Clear stale CSV rows after an empty extraction
 
-Status: Approved for execution by the maintainer on 2026-12-30.
+Status: Approved and completed on 2026-12-30. See the [step record](./steps/01-empty-csv.md#record).
 
 ## Goal and exclusions
 

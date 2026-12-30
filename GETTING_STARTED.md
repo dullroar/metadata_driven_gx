@@ -85,12 +85,10 @@ metadata format" section for the full format, and `core-expectations-types-and-a
 for every supported expectation type and the columns it reads.
 
 **Watch out for blank boolean cells.** `strict_min`, `strict_max`, `exact_match`,
-`ties_ok`, and `allow_relative_error` all default to `false` when their cell is blank --
-but a *non-empty* cell is only ever treated as `true` unless its text (case-insensitive)
-is one of `true`/`1`/`yes`/`y`. Write `false` explicitly rather than leaving the cell
-blank if you want to be unambiguous, especially for `strict_min`/`strict_max` on an
-`ExpectColumnValuesToBeBetween` row where a real value can legitimately sit exactly on
-the boundary (e.g. a percentage that's legitimately `0` or `100`).
+`ties_ok`, and `allow_relative_error` default to `false` for blank cells.
+The generator converts a value to text, trims it and ignores case.
+Only `true`, `1`, `yes` and `y` give `true`. Use explicit `true` or `false`
+for `strict_min` and `strict_max` to show how to handle a value at the boundary.
 
 ## 6. Provide some data
 
@@ -130,12 +128,25 @@ python gx_validations_extractor.py --config-file configs/my-project.yaml
   `gx/uncommitted/data_docs/local_site/index.html` in a browser.
 - **Flattened CSVs**: `output/<suite_name>/<suite_name>_summary.csv` and `_details.csv`.
 
+Check the log for skipped suites and extraction errors. Compare `run_date`
+in each detail row with the current validation. An empty result leaves old
+rows in an existing CSV. For an independent run, set `output_root_dir` to a
+new directory before you start. File modification time alone cannot tell you
+which validation produced the rows.
+
 ## 9. Iterate
 
-Edit `suites/*.csv`, re-run `gx_generator.py`, re-run `gx_consumer.py`. When a suite is
-retired (its CSV deleted), also run `clear_old_gx_validations.py all` (or
-`end_to_end.py --clean`) -- otherwise its already-generated suite JSON keeps being
-discovered and run even though its source CSV is gone.
+After editing a suite, repeat step 7 to refresh the results. Removing its CSV
+leaves the generated suite JSON in place, so the consumer can still run it.
+
+A full reset deletes generated GX definitions, validation history, Data Docs
+and everything under `output_root_dir` except `logs`. Check the configured roots
+and save any results you need first. To reset and rebuild only the intended
+environment, specify its config explicitly.
+
+```bash
+python end_to_end.py --config-file configs/my-project.yaml --clean
+```
 
 ## 10. Edit a suite interactively
 
@@ -156,12 +167,7 @@ currently failing, lets you preview a candidate expectation against the data wit
 side effects, and -- one clearly marked cell -- saves it into `expectations/<SUITE>.json`
 for real once you're happy with it.
 
-Needs `jupyter`/`ipykernel` in your `.venv` (a dev tool, not a pipeline dependency, so
-it's deliberately not in `requirements.txt`):
-
-```bash
-.venv/bin/pip install jupyter ipykernel
-```
+Step 2 installs `jupyter` and `ipykernel` from `requirements.txt`.
 
 ## 11. Sanity-check the generator alone
 

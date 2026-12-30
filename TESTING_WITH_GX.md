@@ -58,9 +58,10 @@ like this:
 3. Write a small `configs/<target>.yaml` pointing at the target's own directories (see
    below for *which* directories).
 4. Run `python end_to_end.py --config-file configs/<target>.yaml`.
-5. Read `output/<table>/<table>_summary.csv`/`_details.csv` -- or the generated data
-   docs -- for a pass/fail report with a readable failing-row identity, if `join_keys` is
-   set.
+5. Read `output/<suite>/<suite>_summary.csv` and `<suite>_details.csv` in the
+   same folder. The suite name can differ from the table name. Use `join_keys`
+   for readable failing-row identities. [Check the run dates](GETTING_STARTED.md#8-look-at-the-results)
+   before using a result from a previous output directory.
 
 No custom test framework, no fixtures, no assertions written in the target codebase's own
 language. As the pitch line for this goes:

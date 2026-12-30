@@ -1,6 +1,6 @@
 ---
 id: 01-empty-csv
-status: pending
+status: in_progress
 depends_on: []
 touches:
   - gx_validations_extractor.py
@@ -12,8 +12,8 @@ touches:
 lane: none
 requirements: [R1, R2]
 gate: PYTHONPATH=tests python3 -m unittest -v test_empty_csv.EmptyCsvTests.test_empty_paths test_empty_csv.EmptyCsvTests.test_reused_path test_empty_csv.EmptyCsvTests.test_repopulate && bash scripts/test_docker.sh
-claimed_by: ""
-claimed_at: ""
+claimed_by: "Codex"
+claimed_at: "2026-12-30T16:35:53Z"
 evidence: ""
 ---
 
@@ -40,7 +40,9 @@ All three named tests run and pass. The Docker suite includes the new cases and 
 
 ## Record
 
-Record the failing baseline, the candidate revision and the final gate result with the date. Keep the step pending until execution begins. If interrupted, record the remaining work here.
+On 2026-12-30, the three named tests ran against the writer at `691de2d`.
+Only `test_reused_path` failed. The file still contained `b'a\r\n1\r\n'`
+after the empty write. The new path and repopulation tests passed.
 
 ## Resume notes
 

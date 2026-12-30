@@ -21,8 +21,6 @@ Read the list. Open only the plans whose "Read me when" line matches your task.
 
 <!-- BEGIN GENERATED INDEX -->
 
-* [empty-extract/plan.md](./empty-extract/plan.md)
-  Read me when: fixing a reused CSV that still shows rows from an earlier extraction.
 * [for-each-plan/plan.md](./for-each-plan/plan.md)
   Read me when: you want to see the format of a plan. (Template only. Copy this folder to start a plan.)
 

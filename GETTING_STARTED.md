@@ -128,11 +128,13 @@ python gx_validations_extractor.py --config-file configs/my-project.yaml
   `gx/uncommitted/data_docs/local_site/index.html` in a browser.
 - **Flattened CSVs**: `output/<suite_name>/<suite_name>_summary.csv` and `_details.csv`.
 
-Check the log for skipped suites and extraction errors. Compare `run_date`
-in each detail row with the current validation. An empty result leaves old
-rows in an existing CSV. For an independent run, set `output_root_dir` to a
-new directory before you start. File modification time alone cannot tell you
-which validation produced the rows.
+When the extractor writes a details CSV with no rows, the file is empty
+(zero bytes, no header). This clears any rows from the previous run.
+
+If the extractor skips a suite, its old files can remain. Check the log for
+extraction errors and compare `run_date` in populated CSVs with the current
+validation. For an independent run, set `output_root_dir` to a new directory
+before you start.
 
 ## 9. Iterate
 

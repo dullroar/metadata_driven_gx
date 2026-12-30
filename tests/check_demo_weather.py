@@ -61,8 +61,10 @@ def compare_outputs(reference, output):
 
 def main():
     from test_config_snapshot import ConfigSnapshotTests
+    from test_empty_csv import EmptyCsvTests
 
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(ConfigSnapshotTests)
+    suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(EmptyCsvTests))
     if not unittest.TextTestRunner().run(suite).wasSuccessful():
         raise SystemExit(1)
     with tempfile.TemporaryDirectory(prefix="metadata-driven-gx-demo-") as temp:

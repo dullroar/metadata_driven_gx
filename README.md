@@ -36,12 +36,9 @@ your CSV data  --[gx_consumer.py]-->  gx/uncommitted/{validations,data_docs}/
                        [gx_validations_extractor.py]  -->  output/<suite>/*.csv
 ```
 
-Everything is a plain Python script in the repo root -- there's no package structure to
-navigate, because there's no real module boundary to express: each stage is a single
-file that reads its own config section and talks to the others only through files
-(CSVs in, `gx/` in the middle, CSVs out). That's what lets you swap `gx_consumer.py`'s
-CSV reader for a database query, or drop in a different suite generator, without
-anything else in the pipeline noticing.
+The stages exchange files. You can run each stage separately. When you pass
+`--config-file` to `end_to_end.py`, it reads that YAML once for the run.
+Each stage gets an independent copy of its settings.
 
 | File | Role |
 |---|---|
@@ -89,13 +86,8 @@ test writes to a temporary copy and compares the generated CSVs with the
 committed sample. It checks the file names, column order, and all row values
 except the run timestamps.
 
-With [Ralph Looper](https://github.com/dullroar/ralph-looper) installed, run or
-check the migration plan from a checkout that contains the committed plan.
-
-```bash
-ralph-looper --repo . --plan ralphify --agent codex --jobs 1
-ralph-looper --repo . --plan ralphify --status
-```
+The [migration plan](plans/archive/ralphify/plan.md) is archived.
+See the [plan index](plans/AGENTS.md) for active work.
 
 ## The CSV metadata format (`suites/*.csv`)
 
@@ -113,9 +105,9 @@ ORDERS,ORDER_TOTAL,ExpectColumnValuesToBeBetween,0,100000,0.99,warning,"{""notes
 
 A few conventions worth knowing:
 
-- `meta` is a JSON object merged onto the expectation verbatim -- put anything you want
-  to see later in the extractor's output there (an owner, a ticket link, a note to a
-  future reader).
+- `meta` stores a JSON object on the expectation. The generator sets `table` and
+  `test_category` and can set `column`. The extractor exports selected fields.
+  Look in the suite JSON for custom fields such as an owner or a ticket link.
 - `test_category` (default `"DQ"`) is a free-form classification, not read by GX itself
   -- use it however makes sense for your project (e.g. `"DQ"` for a standing rule vs.
   `"SMOKE"` for a one-off migration check).
@@ -126,9 +118,10 @@ A few conventions worth knowing:
   CSV's own `table` column) -- `gx_consumer.py` and `gx_validations_extractor.py` both
   rely on this to recover which table an expectation targets, since table-level
   expectations (e.g. `ExpectTableRowCountToBeBetween`) have no `column` kwarg of their own.
-- A suite's file name doesn't have to match its table name, only its content: the
-  generator groups rows by their own `table` column, not by the CSV's file name (a
-  hand-authored, multi-table CSV works fine).
+- The generator uses the CSV stem as the suite name if it starts with the table
+  name. Otherwise it appends `_<table>`. For example, `checks.csv` produces
+  `checks_ORDERS` for the `ORDERS` rows. Use a distinct suite name per table.
+  The consumer selects the first nonempty `meta.table` for the whole suite.
 
 `generator-tests/` has two small fixture CSVs -- one that should generate cleanly, one
 where every row is intentionally invalid -- see `generator-tests/TESTS.md` for exactly
@@ -157,12 +150,8 @@ what's currently failing, lets you build and preview a candidate expectation aga
 data with zero side effects, and -- in one clearly marked cell -- saves it into
 `expectations/<SUITE>.json` for real, only once you're happy with the preview.
 
-Needs `jupyter`/`ipykernel` in your `.venv` -- deliberately not in `requirements.txt`,
-since it's a dev tool for editing suites, not a pipeline runtime dependency:
-
-```bash
-.venv/bin/pip install jupyter ipykernel
-```
+The [standard setup](GETTING_STARTED.md#2-create-the-virtual-environment)
+installs `jupyter` and `ipykernel` from `requirements.txt`.
 
 See `edit_suite.py`'s own module docstring for two GX 1.12.3 quirks its generated
 notebook works around: a fluent datasource registration that GX's own `.delete()`
@@ -242,6 +231,11 @@ environments/demo_weather/       a fully worked, committed example -- see GETTIN
 ```
 
 ## Re-running the demo produces a noisy diff (and that's fine)
+
+For a fresh comparison, use a separate empty output directory.
+If a run produces no detail rows, the extractor creates an empty file at a
+new path. At an existing path it updates the timestamp but keeps old rows.
+See [how to check the results](GETTING_STARTED.md#8-look-at-the-results).
 
 `environments/demo_weather/` ships with GX's own output already generated and committed,
 so you can look at a finished result without running anything. If you *do* re-run

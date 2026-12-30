@@ -233,8 +233,8 @@ environments/demo_weather/       a fully worked, committed example -- see GETTIN
 ## Re-running the demo produces a noisy diff (and that's fine)
 
 For a fresh comparison, use a separate empty output directory.
-If a run produces no detail rows, the extractor creates an empty file at a
-new path. At an existing path it updates the timestamp but keeps old rows.
+When the extractor writes no detail rows, it creates a zero-byte CSV or
+clears the existing one. If it skips a suite, its old files can remain.
 See [how to check the results](GETTING_STARTED.md#8-look-at-the-results).
 
 `environments/demo_weather/` ships with GX's own output already generated and committed,

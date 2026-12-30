@@ -1,6 +1,6 @@
 # Clear stale CSV rows after an empty extraction
 
-Status: draft for review. Execution has not started.
+Status: Approved and completed on 2026-12-30. See the [step record](./steps/01-empty-csv.md#record).
 
 ## Goal and exclusions
 

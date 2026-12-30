@@ -5,6 +5,11 @@ This project's version lives here and in each version's commit message
 whatever change it describes; see [CLAUDE.md](CLAUDE.md)/[AGENTS.md](AGENTS.md) for the
 standing instruction to AI coding agents to do this without being asked each time.
 
+## v0.0.10
+
+- Fixed the CSV writer so an empty write clears old rows from a reused file.
+  The file has zero bytes, just like a new empty CSV.
+
 ## v0.0.9
 
 - Corrected the guides for suite names, metadata fields, boolean flags and

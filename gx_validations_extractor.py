@@ -55,7 +55,7 @@ def write_csv(path: Path, rows: list[dict]) -> None:
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     if not rows:
-        path.touch()
+        path.write_bytes(b"")
         return
 
     fieldnames = list(dict.fromkeys(key for row in rows for key in row))
